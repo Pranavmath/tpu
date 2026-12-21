@@ -17,8 +17,8 @@ module systolic #(parameter int W = 8, parameter int N = 4) (
 		for (int i = 0; i < N; i++) begin
 			internal_activation_wirebus[0][i] = input_activations[i];
 			output_activations[i] = internal_activation_wirebus[N][i];
-			internal_psum_wirebus[i][0] = input_psum[i];
-			output_psum[i] = internal_psum_wirebus[i][N];
+			internal_psum_wirebus[i][0] = input_psums[i];
+			output_psums[i] = internal_psum_wirebus[i][N];
 			internal_weight_wirebus[i][0] = input_weights[i];
 			ouput_weights[i] = internal_weight_wirebus[i][N];
 		end
