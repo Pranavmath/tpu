@@ -1,7 +1,0 @@
-SIM = icarus
-TOPLEVEL_LANG = verilog
-VERILOG_SOURCES = $(PWD)/pe.sv $(PWD)/bare_bones_systolic.sv
-COCOTB_TOPLEVEL = bare_bones_systolic
-COCOTB_TEST_MODULES = bare_bones_systolic_tests
-WAVES = 1
-include $(shell cocotb-config --makefiles)/Makefile.sim
