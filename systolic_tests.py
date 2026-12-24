@@ -8,8 +8,8 @@ async def main_test(dut):
     Clock(dut.clk, 10, "ns").start()
 
     N = 3
-    W = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]], dtype=np.int8)
-    I = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]], dtype=np.int8).T
+    W = np.array([[1, 2, 3], [4, 0, 6], [7, 8, 9]])
+    I = np.array([[0, 2, 3], [4, 4, 1], [7, 2, 9]])
 
     dut.u_weight_block.internal_block.value = W.tolist()
     dut.weight_can_move.value = 1
@@ -29,15 +29,17 @@ async def main_test(dut):
             pe_weights[r][c] = dut.gen_row[r+1].gen_col[c+1].u_pe.internal_reg.value
 
     np.testing.assert_array_equal(W, pe_weights)
-
-    dut.u_input_block.internal_block.value = I.tolist()
+    
+    # have to tranpose input before putting it in
+    dut.u_input_block.internal_block.value = I.T.tolist()
     dut.input_can_move.value = 1
 
     for _ in range(2 * N):
         await RisingEdge(dut.clk)
 
-    # give time to do the final operation 
-    await FallingEdge(dut.clk)
-
-    output_matrix = [[int(cell) for cell in row] for row in dut.u_output_block.internal_block.value]
-    cocotb.log.info(output_matrix)
+    for r in range(N):
+        await RisingEdge(dut.clk)
+        await FallingEdge(dut.clk)
+        output_row = [int(cell) for cell in dut.u_output_block.internal_block[r].value]
+        # cocotb.log.info(output_row) 
+        np.testing.assert_array_equal((W @ I)[r], output_row)
