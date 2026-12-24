@@ -51,35 +51,6 @@ module input_block #(parameter int W = 8, parameter int N = 2) (
     end
 endmodule
 
-
-module output_block #(parameter int W = 8, parameter int N = 2) (
-    input wire clk,
-    input wire [W-1:0] input_col_wires[0:N-1]
-);
-    logic [W-1:0] internal_block[0:N-1][0:N-1];
-
-    generate
-        for (genvar r = 0; r < N; r++) begin : row_buffers
-            buffer #(.W(W), .L(r+N)) u_buffer ( 
-                .clk        (clk),
-                .in_wire    (internal_block[r][N-1]),
-                .out_wire   (),
-                .can_move   (1)
-            );
-        end
-    endgenerate
-
-    always_ff @(posedge clk) begin
-        for (int r = 0; r < N; r++) begin
-            internal_block[r][0] <= input_col_wires[r];
-            for (int c = 0; c < N-1; c++) begin
-                internal_block[r][c+1] <= internal_block[r][c];
-            end
-        end
-    end
-endmodule
-
-
 module systolic #(parameter int W = 8, parameter int N = 3) (
 	input logic clk,
 	input wire rst
