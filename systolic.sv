@@ -4,8 +4,8 @@ module weight_block #(parameter int W = 8, parameter int N = 2) (
 );
     logic [W-1:0] internal_block[0:N-1][0:N-1];
 
-    for (genvar r = 0; r < n; r++) begin
-        assign output_col_wires[r] = internal_block[r][n-1];
+    for (genvar r = 0; r < N; r++) begin
+        assign output_col_wires[r] = internal_block[r][N-1];
     end
 
     always_ff @(posedge clk) begin
@@ -28,7 +28,7 @@ module input_block #(parameter int W = 8, parameter int N = 2) (
     logic [W-1:0] internal_block[0:N-1][0:N-1];
 
     // Necessary column staggering of input matrix
-    for (genvar c = 0; c < n; c++) begin : triangular_buffer
+    for (genvar c = 0; c < N; c++) begin : triangular_buffer
         buffer #(.W(W), .L(c+1)) u_buffer (
             .in_wire    (internal_block[N-1][c]),
             .can_move   (can_move),
