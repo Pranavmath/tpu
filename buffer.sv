@@ -6,6 +6,7 @@ module buffer #(parameter int W = 8, parameter int L = 2) (
     input wire clk,
     output wire [W-1:0] out_wire
 );
+    if (L >= 1) begin
     logic[W-1:0] internal_array[0:L-1];
 
     always_ff @(posedge clk) begin
@@ -19,5 +20,10 @@ module buffer #(parameter int W = 8, parameter int L = 2) (
     end
 
     assign out_wire = internal_array[L-1];
+    end
+
+    if (L == 0) begin
+    assign out_wire = in_wire;
+    end
 
 endmodule

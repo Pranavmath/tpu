@@ -31,7 +31,7 @@ module input_block #(parameter int W = 8, parameter int N = 2) (
 
     // Necessary column staggering of input matrix
     for (genvar c = 0; c < N; c++) begin : triangular_buffer
-        buffer #(.W(W), .L(c+1)) u_buffer (
+        buffer #(.W(W), .L(c)) u_buffer (
             .clk        (clk),
             .in_wire    (internal_block[N-1][c]),
             .can_move   (can_move),
@@ -53,7 +53,8 @@ endmodule
 
 module systolic #(parameter int W = 8, parameter int N = 3) (
 	input logic clk,
-	input wire rst
+	input wire rst,
+    input wire rst_accumulators
 );
     wire input_can_move;
     wire weight_can_move;
@@ -96,8 +97,9 @@ module systolic #(parameter int W = 8, parameter int N = 3) (
         .output_col_wires (internal_weight_wirebus_first_col)
     );
 
-    output_block #(.W(W), .N(N)) u_output_block(
+    accumulator_block #(.W(W), .N(N)) u_accumulator_block(
         .clk             (clk),
+        .rst             (rst_accumulators),
         .input_col_wires (internal_psum_wirebus_last_col)
     );
 
