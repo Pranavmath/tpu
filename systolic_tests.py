@@ -9,7 +9,7 @@ async def main_test(dut):
 
 
     N = 3
-    W = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+    W = np.array([[5, 4, 1], [4, 5, 6], [7, 8, 9]])
     I = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 
     dut.u_weight_block.internal_block.value = W.tolist()
@@ -44,6 +44,5 @@ async def main_test(dut):
 
     await FallingEdge(dut.clk)
 
-    cocotb.log.info([int(cell.value) for cell in dut.u_accumulator_block.input_col_wires])    
     accumulator_ram = [[int(cell.value) for cell in row] for row in dut.u_accumulator_block.accumulator_ram]
-    cocotb.log.info(accumulator_ram)
+    np.testing.assert_array_equal(accumulator_ram, W @ I)
