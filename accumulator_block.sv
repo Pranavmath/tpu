@@ -11,8 +11,10 @@ module accumulator_block #(parameter int W = 8, parameter int N = 2) (
     } register_packet_t;
 
     logic [W-1:0] accumulator_ram[0:N-1][0:N-1];
-    // N (0 ... N-1) + N-1 (initial N-1 zeros) + N (rows indexs) + excess
-    register_packet_t register_line[0:3*N];
+    // N (0 ... N-1) + N-1 (initial N-1 zeros) + N (rows indexs) + tag (corresponds to latest row filled/done)
+    register_packet_t register_line[3*N];
+    register_packet_t end_tag;
+    assign end_tag = register_line[3*N-1];
 
     always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
@@ -30,11 +32,17 @@ module accumulator_block #(parameter int W = 8, parameter int N = 2) (
             for (int i = 0; i < 3*N; i++) begin
                 register_line[i+1] <= register_line[i];
             end
+
+            if (end_tag.real_data) begin
+                // (N-1) - end_tag.addr corresponds to the latest row done
+                // pull this row into vmem
+                accumulator_ram[(N-1)-end_tag.addr];
+            end
         end
     end
 
     generate
-        for (genvar r = 0; r < N; r++) begin : accumulators
+        for (genvar r = 0; r < N; r++) begin : gen_accumulators
             always_ff @(posedge clk) begin
                 if (!rst) begin
                     if (register_line[N + N-1 + r].real_data) begin
