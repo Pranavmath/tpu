@@ -1,17 +1,3 @@
-module weight_block #(parameter int W = 8, parameter int N = 2) (
-    input wire clk,
-    output wire [W-1:0] weight_wirebus[N][N]
-);
-    logic [W-1:0] internal_block[N][N];
-
-    for (genvar r = 0; r < N; r++) begin
-        for (genvar c = 0; c < N; c++) begin
-            assign weight_wirebus[r][c] = internal_block[r][c];
-        end
-    end
-endmodule
-
-
 module input_block #(parameter int W = 8, parameter int N = 2) (
     input wire clk,
     input wire [W-1:0] input_row_wires[0:N-1],
@@ -31,13 +17,20 @@ endmodule
 module systolic #(parameter int W = 8, parameter int N = 3) (
 	input logic clk,
 	input wire rst,
-    input wire rst_accumulators,
     input wire passive_to_active,
-    input wire [W-1:0] input_activation_row_to_systolic_wires[0:N-1]
+    input wire stop_fill_accumulator_ram,
+    input wire accumulate,
+    input wire [W-1:0] read_accumulator_ram_col,
+    input wire [W-1:0] input_weight_wirebus[0:N-1][0:N-1], // one wire for each pe
+    input wire [W-1:0] input_activation_row_to_systolic_wires[0:N-1],
+    output wire [W-1:0] last_accumulator_ram_col_filled,
+    output logic [W-1:0] output_read_accumulator_ram_col[0:N-1]
 );
     wire [W-1:0] internal_activation_wirebus[0:N][0:N-1]; // top to bottom
     wire [W-1:0] internal_psum_wirebus[0:N-1][0:N]; // left to right
-    wire [W-1:0] internal_weight_wirebus[N][N]; // one wire for each pe
+
+    // wire [W-1:0] internal_weight_wirebus[N][N]; // one wire for each pe
+    // assign internal_weight_wirebus = input_weight_wirebus
 
     wire [W-1:0] internal_psum_wirebus_last_col[0:N-1];
 
@@ -53,15 +46,14 @@ module systolic #(parameter int W = 8, parameter int N = 3) (
         .output_row_wires (internal_activation_wirebus[0])
     );
 
-    weight_block #(.W(W), .N(N)) u_weight_block(
-        .clk              (clk),
-        .weight_wirebus   (internal_weight_wirebus)
-    );
-
     accumulator_block #(.W(W), .N(N)) u_accumulator_block(
         .clk             (clk),
-        .rst             (rst_accumulators),
-        .input_col_wires (internal_psum_wirebus_last_col)
+        .stop_fill_ram   (stop_fill_accumulator_ram),
+        .accumulate      (accumulate),
+        .input_col_wires (internal_psum_wirebus_last_col),
+        .read_col_idx    (read_accumulator_ram_col),
+        .last_col_filled (last_accumulator_ram_col_filled),
+        .output_read_col (output_read_accumulator_ram_col)
     );
 
 	genvar r, c;
