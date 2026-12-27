@@ -20,7 +20,6 @@ module pe #(parameter int W = 8) (
 
         if (rst) begin
             active_weight_reg <= '0;
-			output_weight <= '0;
 			output_activation <= '0;
 			output_psum <= '0;
 		end

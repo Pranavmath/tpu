@@ -4,12 +4,11 @@ import packet_type_package::*;
 #(parameter int W = 8, parameter int N = 2)
 (
     input wire clk,
-    input wire stop_fill_ram,
+    input wire move_ram,
     input wire accumulate,
     input wire [W-1:0] input_col_wires[0:N-1], // From last col of systolic array
-    input wire [W-1:0] read_col_idx,
-    output register_packet_t last_col_filled, // end_tag
-    output logic [W-1:0] output_read_col[0:N-1] // expose accumulator_ram to outside (e.g for VMEM)
+    output wire [W-1:0] last_col_filled[0:N-1],
+    output register_packet_t last_col_idx_filled // end_tag
 );
 
     logic [W-1:0] accumulator_ram[0:N-1][4*N];
@@ -20,36 +19,36 @@ import packet_type_package::*;
     * end_tag (latest column done)
     */
     register_packet_t register_line[0:2*N];
-    assign last_col_filled = register_line[2*N];
+    assign last_col_idx_filled = register_line[2*N];
 
     generate
         for (genvar r = 0; r < N; r++) begin : gen_read
-            assign output_read_col[r] = accumulator_ram[r][read_col_idx];
+            assign last_col_filled[r] = accumulator_ram[r][last_col_idx_filled.addr];
         end
     endgenerate
 
-    always_ff @(posedge clk or negedge stop_fill_ram) begin
-        if (stop_fill_ram) begin
+    always_ff @(posedge clk or posedge move_ram) begin
+        if (!move_ram) begin
             register_line[0] <= '{real_data: 0, addr: W'(0)};
         end
-        if (!stop_fill_ram) begin
+        if (move_ram) begin
             // Constantly counts up from 0
             if (register_line[1].real_data == 0) begin
                 register_line[0] <= '{real_data: 1, addr: 0};
             end else begin
                 register_line[0] <= '{real_data: 1, addr: register_line[1].addr + 1};
             end
+        end
 
-            for (int i = 0; i < 2*N; i++) begin
-                register_line[i+1] <= register_line[i];
-            end
+        for (int i = 0; i < 2*N; i++) begin
+            register_line[i+1] <= register_line[i];
         end
     end
 
     generate
         for (genvar r = 0; r < N; r++) begin : gen_accumulators
             always_ff @(posedge clk) begin
-                // if (!stop_fill_ram) begin
+                // if (move_ram) begin
                     if (register_line[1 + N-1 + r].real_data) begin
                         accumulator_ram[r][register_line[1 + N-1 + r].addr] <= accumulate ?
                             accumulator_ram[r][register_line[1 + N-1 + r].addr] + input_col_wires[r] :
