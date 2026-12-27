@@ -16,7 +16,7 @@ endmodule
 
 module systolic #(parameter int W = 8, parameter int N = 3) (
 	input logic clk,
-	input wire rst,
+	input logic rst,
     input wire passive_to_active,
     input wire stop_fill_accumulator_ram,
     input wire accumulate,

@@ -3,7 +3,7 @@ module pe #(parameter int W = 8) (
 	input logic [W-1:0] input_activation,
 	input logic [W-1:0] input_passive_weight_wire,
 	input logic [W-1:0] input_psum,
-	input wire rst,
+	input logic rst,
     input wire passive_to_active,
 	output logic [W-1:0] output_activation,
 	output logic [W-1:0] output_psum

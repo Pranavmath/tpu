@@ -23,17 +23,23 @@ module accumulator_block #(parameter int W = 8, parameter int N = 2) (
     register_packet_t register_line[0:2*N];
     assign last_col_filled = register_line[2*N].addr;
 
-    for (genvar r = 0; r < N; r++) begin
-        assign output_read_col[r] = accumulator_ram[r][read_col_idx];
-    end
+    generate
+        for (genvar r = 0; r < N; r++) begin : gen_read
+            assign output_read_col[r] = accumulator_ram[r][read_col_idx];
+        end
+    endgenerate
 
     always_ff @(posedge clk or negedge stop_fill_ram) begin
         if (stop_fill_ram) begin
-            register_line[0] <= '{real_data: 1, addr: W'(0)};
+            register_line[0] <= '{real_data: 0, addr: W'(0)};
         end
         if (!stop_fill_ram) begin
             // Constantly counts up from 0
-            register_line[0] <= '{real_data: 1, addr: register_line[1].addr + 1};
+            if (register_line[1].real_data == 0) begin
+                register_line[0] <= '{real_data: 1, addr: 0};
+            end else begin
+                register_line[0] <= '{real_data: 1, addr: register_line[1].addr + 1};
+            end
 
             for (int i = 0; i < 2*N; i++) begin
                 register_line[i+1] <= register_line[i];
@@ -44,13 +50,13 @@ module accumulator_block #(parameter int W = 8, parameter int N = 2) (
     generate
         for (genvar r = 0; r < N; r++) begin : gen_accumulators
             always_ff @(posedge clk) begin
-                if (!stop_fill_ram) begin
+                // if (!stop_fill_ram) begin
                     if (register_line[1 + N-1 + r].real_data) begin
                         accumulator_ram[r][register_line[1 + N-1 + r].addr] <= accumulate ?
                             accumulator_ram[r][register_line[1 + N-1 + r].addr] + input_col_wires[r] :
                             input_col_wires[r];
                     end
-                end
+                // end
             end
         end
     endgenerate
