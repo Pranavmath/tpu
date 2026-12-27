@@ -39,7 +39,7 @@ import packet_type_package::*;
     output wire passive_to_active,
     output wire move_accumulator_ram,
     output wire accumulate,
-    input wire [W-1:0] last_accumulator_ram_col_filled[0:N-1],
+    input logic [W-1:0] last_accumulator_ram_col_filled[0:N-1],
     output wire [W-1:0] input_weight_wirebus[0:N-1][0:N-1],
     output wire [W-1:0] input_activation_row_to_systolic_wires[0:N-1],
     input register_packet_t last_accumulator_ram_col_idx_filled
@@ -81,16 +81,19 @@ import packet_type_package::*;
             accumulate <= arg3;
             input_activation_row_to_systolic_wires <= '{default: '0};
             move_accumulator_ram <= 0;
+            we <= 0;
 
             if (activation_load_curr_col_idx == 0) begin
                 read_col_idx <= arg1;
                 activation_load_curr_col_idx <= arg1 + 1;
                 passive_to_active <= 1;
-                move_accumulator_ram <= 1;
+            end
+
+            if (activation_load_curr_col_idx >= 0 && activation_load_curr_col_idx <= arg2) begin
+                move_accumulator_ram <= 1; // one cycle behind input_activation_row_to_systolic_wires
             end
 
             if (activation_load_curr_col_idx > arg1 && activation_load_curr_col_idx <= arg2 + 1) begin
-                move_accumulator_ram <= 1;
                 read_col_idx <= activation_load_curr_col_idx;
                 for (int i = 0; i < N; i++) begin
                     // always one cycle behind.
@@ -102,6 +105,7 @@ import packet_type_package::*;
 
             if (last_accumulator_ram_col_idx_filled.real_data) begin
                 write_col_idx <= arg4 + last_accumulator_ram_col_idx_filled.addr;
+                we <= 1;
                 write_col <= last_accumulator_ram_col_filled;
 
                 if (last_accumulator_ram_col_idx_filled.addr >= arg2-arg1) begin
@@ -139,7 +143,7 @@ import packet_type_package::*;
     wire [W-1:0] input_activation_row_to_systolic_wires[0:N-1];
     logic move_accumulator_ram;
     logic accumulate;
-    wire [W-1:0] last_accumulator_ram_col_filled[0:N-1];
+    logic [W-1:0] last_accumulator_ram_col_filled[0:N-1];
     register_packet_t last_accumulator_ram_col_idx_filled;
 
     systolic #(.W(W), .N(N)) systolic_array (

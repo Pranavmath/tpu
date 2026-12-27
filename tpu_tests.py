@@ -68,7 +68,7 @@ async def main_test(dut):
     scalar.arg3.value = 0
     scalar.arg4.value = start_write_col
 
-    for i in range(4*N): 
+    for i in range(5*N): 
         await RisingEdge(dut.clk)
         
         print()
@@ -77,10 +77,9 @@ async def main_test(dut):
         print(f"Addr {[int(i.addr) for i in systolic.u_accumulator_block.register_line]}")
         print(f"Output Psum {[int(i) for i in systolic.u_accumulator_block.input_col_wires.value]}") 
         print(f"Activation Row {[int(i) for i in scalar.input_activation_row_to_systolic_wires.value]}")
-        """
-        print(scalar.move_accumulator_ram.value)
-        print(scalar.last_accumulator_ram_col_idx_filled.value)
-        print([int(i) for i in scalar.last_accumulator_ram_col_filled.value])
-        """
+        print(f"Move RAM {scalar.move_accumulator_ram.value}")
+        print(f"Last Col Idx {int(scalar.last_accumulator_ram_col_idx_filled.real_data)}, {int(scalar.last_accumulator_ram_col_idx_filled.addr)}")
+        print(f"Last Col {[int(i) for i in scalar.last_accumulator_ram_col_filled.value]}")
+        
 
     read_vmem(vmem, N, start_write_col, start_write_col + (N-1))

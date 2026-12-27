@@ -7,7 +7,7 @@ import packet_type_package::*;
     input wire move_ram,
     input wire accumulate,
     input wire [W-1:0] input_col_wires[0:N-1], // From last col of systolic array
-    output wire [W-1:0] last_col_filled[0:N-1],
+    output logic [W-1:0] last_col_filled[0:N-1],
     output register_packet_t last_col_idx_filled // end_tag
 );
 
@@ -19,13 +19,18 @@ import packet_type_package::*;
     * end_tag (latest column done)
     */
     register_packet_t register_line[0:2*N];
-    assign last_col_idx_filled = register_line[2*N];
 
-    generate
-        for (genvar r = 0; r < N; r++) begin : gen_read
-            assign last_col_filled[r] = accumulator_ram[r][last_col_idx_filled.addr];
+    always_ff @(posedge clk) begin
+        last_col_idx_filled <= register_line[2*N];
+    end
+
+    for (genvar r = 0; r < N; r++) begin : gen_read
+        always_ff @(posedge clk) begin
+            if (register_line[2*N].real_data) begin
+                last_col_filled[r] <= accumulator_ram[r][register_line[2*N].addr];
+            end
         end
-    endgenerate
+    end
 
     always_ff @(posedge clk) begin
         if (!move_ram) begin

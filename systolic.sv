@@ -26,7 +26,7 @@ import packet_type_package::*;
     input wire [W-1:0] input_weight_wirebus[0:N-1][0:N-1], // one wire for each pe
     input wire [W-1:0] input_activation_row_to_systolic_wires[0:N-1],
 
-    output wire [W-1:0] last_accumulator_ram_col_filled[0:N-1],
+    output logic [W-1:0] last_accumulator_ram_col_filled[0:N-1],
     output register_packet_t last_accumulator_ram_col_idx_filled
 );
     wire [W-1:0] internal_activation_wirebus[0:N][0:N-1]; // top to bottom
