@@ -10,7 +10,7 @@ def read_pe_weights(systolic_array, N):
         for c in range(N):
             passive_weights[r][c] = systolic_array.gen_row[r+1].gen_col[c+1].u_pe.passive_weight_reg.value
     
-    print(passive_weights)
+    return passive_weights
 
 def read_pe_weights_active(systolic_array, N):
     active_weights = np.zeros((N, N))
@@ -19,7 +19,7 @@ def read_pe_weights_active(systolic_array, N):
         for c in range(N):
             active_weights[r][c] = systolic_array.gen_row[r+1].gen_col[c+1].u_pe.active_weight_reg.value
     
-    print(active_weights)
+    return active_weights
 
 def read_vmem(vmem, N, start_read, end_read): # both start and end inclusive
     output = np.zeros((N, end_read-start_read+1))
@@ -28,7 +28,7 @@ def read_vmem(vmem, N, start_read, end_read): # both start and end inclusive
         for c in range(0, end_read-start_read+1):
             output[r][c] = int(vmem.internal_ram[r][start_read + c].value)
 
-    print(output)
+    return output
 
 @cocotb.test
 async def main_test(dut):
@@ -60,17 +60,19 @@ async def main_test(dut):
     while (scalar.instruction.value != 0):
         await RisingEdge(dut.clk) 
     
-    read_pe_weights(systolic, N)
+    np.testing.assert_equal(read_pe_weights(systolic, N), W)
     
     scalar.instruction.value = 2
     scalar.arg1.value = start_input_col
     scalar.arg2.value = end_input_col
     scalar.arg3.value = 0
     scalar.arg4.value = start_write_col
-
-    for i in range(5*N): 
+    
+    await RisingEdge(dut.clk)
+    while (scalar.instruction.value != 0): 
         await RisingEdge(dut.clk)
         
+        """
         print()
         print(f"Clock Cycle: {i}")
         print(f"Real Data {[int(i.real_data) for i in systolic.u_accumulator_block.register_line]}")
@@ -80,6 +82,7 @@ async def main_test(dut):
         print(f"Move RAM {scalar.move_accumulator_ram.value}")
         print(f"Last Col Idx {int(scalar.last_accumulator_ram_col_idx_filled.real_data)}, {int(scalar.last_accumulator_ram_col_idx_filled.addr)}")
         print(f"Last Col {[int(i) for i in scalar.last_accumulator_ram_col_filled.value]}")
-        
+        """
+    await Timer(1, "ns")
 
-    read_vmem(vmem, N, start_write_col, start_write_col + (N-1))
+    np.testing.assert_equal(read_vmem(vmem, N, start_write_col, start_write_col + (N-1)), W @ I)
