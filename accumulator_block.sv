@@ -1,17 +1,16 @@
 // entire column of accumulator connected to accumulator RAM
-module accumulator_block #(parameter int W = 8, parameter int N = 2) (
+module accumulator_block
+import packet_type_package::*;
+#(parameter int W = 8, parameter int N = 2)
+(
     input wire clk,
     input wire stop_fill_ram,
     input wire accumulate,
     input wire [W-1:0] input_col_wires[0:N-1], // From last col of systolic array
     input wire [W-1:0] read_col_idx,
-    output wire [W-1:0] last_col_filled, // end_tag
+    output register_packet_t last_col_filled, // end_tag
     output logic [W-1:0] output_read_col[0:N-1] // expose accumulator_ram to outside (e.g for VMEM)
 );
-    typedef struct packed {
-        logic real_data;
-        logic [W-1:0] addr;
-    } register_packet_t;
 
     logic [W-1:0] accumulator_ram[0:N-1][4*N];
     /*
@@ -21,7 +20,7 @@ module accumulator_block #(parameter int W = 8, parameter int N = 2) (
     * end_tag (latest column done)
     */
     register_packet_t register_line[0:2*N];
-    assign last_col_filled = register_line[2*N].addr;
+    assign last_col_filled = register_line[2*N];
 
     generate
         for (genvar r = 0; r < N; r++) begin : gen_read

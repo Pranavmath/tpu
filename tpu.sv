@@ -21,7 +21,10 @@ module vmem #(parameter int W = 8, parameter int N = 3) (
     end
 endmodule
 
-module scalar_core #(parameter int W = 8, parameter int N = 3) (
+module scalar_core
+import packet_type_package::*;
+#(parameter int W = 8, parameter int N = 3)
+(
     input logic clk,
     input logic rst,
     // VMEM
@@ -38,7 +41,7 @@ module scalar_core #(parameter int W = 8, parameter int N = 3) (
     input logic [W-1:0] output_read_accumulator_ram_col[0:N-1],
     output wire [W-1:0] input_weight_wirebus[0:N-1][0:N-1],
     output wire [W-1:0] input_activation_row_to_systolic_wires[0:N-1],
-    input wire [W-1:0] last_accumulator_ram_col_filled
+    input register_packet_t last_accumulator_ram_col_filled
 );
     logic [W-1:0] instruction;
     logic [W-1:0] arg1, arg2, arg3, arg4, arg5;
@@ -110,7 +113,10 @@ module scalar_core #(parameter int W = 8, parameter int N = 3) (
     end
 endmodule
 
-module tpu #(parameter int W = 8, parameter int N = 3) (
+module tpu
+import packet_type_package::*;
+#(parameter int W = 8, parameter int N = 3)
+(
     input logic clk,
     input logic rst
 );
@@ -126,7 +132,7 @@ module tpu #(parameter int W = 8, parameter int N = 3) (
         .write_col_idx  (write_col_idx),
         .we (we),
         .write_col  (write_col),
-        read_col    (read_col)
+        .read_col    (read_col)
     );
 
     logic passive_to_active;
@@ -135,7 +141,7 @@ module tpu #(parameter int W = 8, parameter int N = 3) (
     logic stop_fill_accumulator_ram;
     logic accumulate;
     wire [W-1:0] read_accumulator_ram_col_idx;
-    wire [W-1:0] last_accumulator_ram_col_filled;
+    register_packet_t last_accumulator_ram_col_filled;
     logic [W-1:0] output_read_accumulator_ram_col[0:N-1];
 
     systolic #(.W(W), .N(N)) systolic_array (
@@ -159,7 +165,7 @@ module tpu #(parameter int W = 8, parameter int N = 3) (
         .write_col_idx  (write_col_idx),
         .we (we),
         .write_col  (write_col),
-        read_col    (read_col)
+        .read_col    (read_col),
 
         .passive_to_active  (passive_to_active),
         .stop_fill_accumulator_ram  (stop_fill_accumulator_ram),

@@ -14,7 +14,10 @@ module input_block #(parameter int W = 8, parameter int N = 2) (
     end
 endmodule
 
-module systolic #(parameter int W = 8, parameter int N = 3) (
+module systolic
+import packet_type_package::*;
+#(parameter int W = 8, parameter int N = 3)
+(
 	input logic clk,
 	input logic rst,
     input wire passive_to_active,
@@ -23,7 +26,7 @@ module systolic #(parameter int W = 8, parameter int N = 3) (
     input wire [W-1:0] read_accumulator_ram_col,
     input wire [W-1:0] input_weight_wirebus[0:N-1][0:N-1], // one wire for each pe
     input wire [W-1:0] input_activation_row_to_systolic_wires[0:N-1],
-    output wire [W-1:0] last_accumulator_ram_col_filled,
+    output register_packet_t last_accumulator_ram_col_filled,
     output logic [W-1:0] output_read_accumulator_ram_col[0:N-1]
 );
     wire [W-1:0] internal_activation_wirebus[0:N][0:N-1]; // top to bottom
