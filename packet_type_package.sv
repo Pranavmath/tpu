@@ -1,5 +1,5 @@
 package packet_type_package;
-    typedef struct packed {
+    typedef struct {
         logic real_data;
         // Fix later
         logic [8-1:0] addr;

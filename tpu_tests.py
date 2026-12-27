@@ -61,7 +61,6 @@ async def main_test(dut):
         await RisingEdge(dut.clk) 
     
     read_pe_weights(systolic, N)
-    print(scalar.instruction.value)
     
     scalar.instruction.value = 2
     scalar.arg1.value = start_input_col
@@ -73,13 +72,15 @@ async def main_test(dut):
         await RisingEdge(dut.clk)
         
         print()
-        #print(scalar.write_col_idx.value)
-        #print([int(i) for i in scalar.write_col.value])
-        
+        print(f"Clock Cycle: {i}")
+        print(f"Real Data {[int(i.real_data) for i in systolic.u_accumulator_block.register_line]}")
+        print(f"Addr {[int(i.addr) for i in systolic.u_accumulator_block.register_line]}")
+        print(f"Output Psum {[int(i) for i in systolic.u_accumulator_block.input_col_wires.value]}") 
+        print(f"Activation Row {[int(i) for i in scalar.input_activation_row_to_systolic_wires.value]}")
+        """
+        print(scalar.move_accumulator_ram.value)
         print(scalar.last_accumulator_ram_col_idx_filled.value)
         print([int(i) for i in scalar.last_accumulator_ram_col_filled.value])
+        """
 
-        #print(scalar.input_activation_row_to_systolic_wires.value)
-        #print(scalar.stop_fill_accumulator_ram.value)
-    
     read_vmem(vmem, N, start_write_col, start_write_col + (N-1))

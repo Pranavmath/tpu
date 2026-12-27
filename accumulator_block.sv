@@ -27,20 +27,26 @@ import packet_type_package::*;
         end
     endgenerate
 
-    always_ff @(posedge clk or posedge move_ram) begin
+    always_ff @(posedge clk) begin
         if (!move_ram) begin
-            register_line[0] <= '{real_data: 0, addr: W'(0)};
+            register_line[0].real_data <= 0;
+            register_line[0].addr <= 0;
         end
         if (move_ram) begin
             // Constantly counts up from 0
-            if (register_line[1].real_data == 0) begin
+
+            if (register_line[0].real_data == 0) begin
                 register_line[0] <= '{real_data: 1, addr: 0};
             end else begin
-                register_line[0] <= '{real_data: 1, addr: register_line[1].addr + 1};
+                register_line[0] <= '{real_data: 1, addr: register_line[0].addr + 1};
             end
-        end
 
-        for (int i = 0; i < 2*N; i++) begin
+            // register_line[0] <= '{real_data: 1, addr: register_line[0].addr + 1};
+        end
+    end
+
+    for (genvar i = 0; i < 2*N; i++) begin
+        always_ff @(posedge clk) begin
             register_line[i+1] <= register_line[i];
         end
     end

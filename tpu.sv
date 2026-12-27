@@ -86,6 +86,7 @@ import packet_type_package::*;
                 read_col_idx <= arg1;
                 activation_load_curr_col_idx <= arg1 + 1;
                 passive_to_active <= 1;
+                move_accumulator_ram <= 1;
             end
 
             if (activation_load_curr_col_idx > arg1 && activation_load_curr_col_idx <= arg2 + 1) begin
