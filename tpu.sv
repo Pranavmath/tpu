@@ -19,7 +19,8 @@ module vmem #(parameter int W = 8, parameter int N = 3) (
     end
 endmodule
 
-module scalar_core
+// Make it a proper FSM
+module control_unit
 import global_package::*;
 #(parameter int W = 8, parameter int N = 3)
 (
@@ -114,7 +115,7 @@ import global_package::*;
         .systolic_bus   (u_systolic_bus.slave)
     );
 
-    scalar_core #(.W(W), .N(N)) u_scalar_core (
+    control_unit #(.W(W), .N(N)) u_control_unit (
         .clk    (clk),
         .vmem_bus       (u_vmem_bus.master),
         .systolic_bus   (u_systolic_bus.master)

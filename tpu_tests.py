@@ -38,7 +38,7 @@ async def main_test(dut):
     I = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 
     vmem = dut.u_vmem
-    scalar = dut.u_scalar_core
+    cu = dut.u_control_unit
     systolic = dut.systolic_array 
     start_weight_col = 10
     start_input_col = 20
@@ -53,20 +53,20 @@ async def main_test(dut):
         for r in range(N):
             vmem.internal_ram[r][start_input_col + c].value = int(I[r][c])
 
-    scalar.instruction.value = 1
-    scalar.arg1.value = start_weight_col
+    cu.instruction.value = 1
+    cu.arg1.value = start_weight_col
     
     await RisingEdge(dut.clk)
-    while (scalar.instruction.value != 0):
+    while (cu.instruction.value != 0):
         await RisingEdge(dut.clk) 
     
     np.testing.assert_equal(read_pe_weights(systolic, N), W)
     
-    scalar.instruction.value = 2
-    scalar.arg1.value = start_input_col
-    scalar.arg2.value = end_input_col
-    scalar.arg3.value = 0
-    scalar.arg4.value = start_write_col
+    cu.instruction.value = 2
+    cu.arg1.value = start_input_col
+    cu.arg2.value = end_input_col
+    cu.arg3.value = 0
+    cu.arg4.value = start_write_col
     
     for i in range(4*N+1): 
         await RisingEdge(dut.clk)
@@ -77,10 +77,10 @@ async def main_test(dut):
         print(f"Real Data {[int(i.real_data.value) for i in systolic.u_accumulator_block.register_line]}")
         print(f"Addr {[int(i.addr.value) for i in systolic.u_accumulator_block.register_line]}")
         print(f"Output Psum {[int(i) for i in systolic.u_accumulator_block.input_col_wires.value]}") 
-        print(f"Activation Row {[int(i) for i in scalar.input_activation_row_to_systolic_wires.value]}")
-        print(f"Move RAM {scalar.move_accumulator_ram.value}")
-        print(f"Last Col Idx {int(scalar.last_accumulator_ram_col_idx_filled.real_data.value)}, {int(scalar.last_accumulator_ram_col_idx_filled.addr.value)}")
-        print(f"Last Col {[int(i) for i in scalar.last_accumulator_ram_col_filled.value]}")
+        print(f"Activation Row {[int(i) for i in cu.input_activation_row_to_systolic_wires.value]}")
+        print(f"Move RAM {cu.move_accumulator_ram.value}")
+        print(f"Last Col Idx {int(cu.last_accumulator_ram_col_idx_filled.real_data.value)}, {int(cu.last_accumulator_ram_col_idx_filled.addr.value)}")
+        print(f"Last Col {[int(i) for i in cu.last_accumulator_ram_col_filled.value]}")
         """
     await Timer(1, "ns")
 
