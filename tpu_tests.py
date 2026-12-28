@@ -68,19 +68,18 @@ async def main_test(dut):
     scalar.arg3.value = 0
     scalar.arg4.value = start_write_col
     
-    await RisingEdge(dut.clk)
-    while (scalar.instruction.value != 0): 
+    for i in range(4*N+1): 
         await RisingEdge(dut.clk)
         
         """
         print()
         print(f"Clock Cycle: {i}")
-        print(f"Real Data {[int(i.real_data) for i in systolic.u_accumulator_block.register_line]}")
-        print(f"Addr {[int(i.addr) for i in systolic.u_accumulator_block.register_line]}")
+        print(f"Real Data {[int(i.real_data.value) for i in systolic.u_accumulator_block.register_line]}")
+        print(f"Addr {[int(i.addr.value) for i in systolic.u_accumulator_block.register_line]}")
         print(f"Output Psum {[int(i) for i in systolic.u_accumulator_block.input_col_wires.value]}") 
         print(f"Activation Row {[int(i) for i in scalar.input_activation_row_to_systolic_wires.value]}")
         print(f"Move RAM {scalar.move_accumulator_ram.value}")
-        print(f"Last Col Idx {int(scalar.last_accumulator_ram_col_idx_filled.real_data)}, {int(scalar.last_accumulator_ram_col_idx_filled.addr)}")
+        print(f"Last Col Idx {int(scalar.last_accumulator_ram_col_idx_filled.real_data.value)}, {int(scalar.last_accumulator_ram_col_idx_filled.addr.value)}")
         print(f"Last Col {[int(i) for i in scalar.last_accumulator_ram_col_filled.value]}")
         """
     await Timer(1, "ns")

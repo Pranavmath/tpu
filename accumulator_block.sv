@@ -32,21 +32,20 @@ import packet_type_package::*;
         end
     end
 
-    always_ff @(posedge clk) begin
+    // without posedge/negedge move_ram then it will take 2 clock cycles
+    // from updating move_ram to changing register_line
+    always_ff @(posedge clk or posedge move_ram or negedge move_ram) begin
         if (!move_ram) begin
             register_line[0].real_data <= 0;
             register_line[0].addr <= 0;
         end
         if (move_ram) begin
             // Constantly counts up from 0
-
             if (register_line[0].real_data == 0) begin
                 register_line[0] <= '{real_data: 1, addr: 0};
             end else begin
                 register_line[0] <= '{real_data: 1, addr: register_line[0].addr + 1};
             end
-
-            // register_line[0] <= '{real_data: 1, addr: register_line[0].addr + 1};
         end
     end
 
@@ -59,13 +58,11 @@ import packet_type_package::*;
     generate
         for (genvar r = 0; r < N; r++) begin : gen_accumulators
             always_ff @(posedge clk) begin
-                // if (move_ram) begin
-                    if (register_line[1 + N-1 + r].real_data) begin
-                        accumulator_ram[r][register_line[1 + N-1 + r].addr] <= accumulate ?
-                            accumulator_ram[r][register_line[1 + N-1 + r].addr] + input_col_wires[r] :
-                            input_col_wires[r];
-                    end
-                // end
+                if (register_line[1 + N-1 + r].real_data) begin
+                    accumulator_ram[r][register_line[1 + N-1 + r].addr] <= accumulate ?
+                        accumulator_ram[r][register_line[1 + N-1 + r].addr] + input_col_wires[r] :
+                        input_col_wires[r];
+                end
             end
         end
     endgenerate

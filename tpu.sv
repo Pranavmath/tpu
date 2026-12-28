@@ -6,7 +6,7 @@ module vmem #(parameter int W = 8, parameter int N = 3) (
     input logic [W-1:0] write_col[N],
     output logic [W-1:0] read_col[N]
 );
-    logic [W-1:0] internal_ram[0:N-1][128*N];
+    logic [W-1:0] internal_ram[0:N-1][80*N];
 
     generate
         for (genvar r = 0; r < N; r++) begin : gen_read
@@ -55,7 +55,7 @@ import packet_type_package::*;
     always_ff @(posedge clk) begin
         // Weight-load: arg1 - start col in vmem
         if (instruction == 1) begin
-            if (weight_load_curr_col_idx >= N) begin
+            if (weight_load_curr_col_idx >= W'(N)) begin
                 instruction <= 0;
             end
 
@@ -78,7 +78,7 @@ import packet_type_package::*;
         // arg1 - start read col in vmem, arg2 - end read col in vmem, arg3 - accumulate
         // arg4 - start write col for output in vmem
         if (instruction == 2) begin
-            accumulate <= arg3;
+            accumulate <= 1'(arg3);
             input_activation_row_to_systolic_wires <= '{default: '0};
             move_accumulator_ram <= 0;
             we <= 0;
@@ -89,11 +89,14 @@ import packet_type_package::*;
                 passive_to_active <= 1;
             end
 
+            /*
             if (activation_load_curr_col_idx >= 0 && activation_load_curr_col_idx <= arg2) begin
                 move_accumulator_ram <= 1; // one cycle behind input_activation_row_to_systolic_wires
             end
+            */
 
             if (activation_load_curr_col_idx > arg1 && activation_load_curr_col_idx <= arg2 + 1) begin
+                move_accumulator_ram <= 1;
                 read_col_idx <= activation_load_curr_col_idx;
                 for (int i = 0; i < N; i++) begin
                     // always one cycle behind.
