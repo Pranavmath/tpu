@@ -1,9 +1,9 @@
 // entire column of accumulator connected to accumulator RAM
 module accumulator_block
-import packet_type_package::*;
+import global_package::*;
 #(parameter int W = 8, parameter int N = 2)
 (
-    input wire clk,
+    input logic clk,
     input wire move_ram,
     input wire accumulate,
     input wire [W-1:0] input_col_wires[0:N-1], // From last col of systolic array

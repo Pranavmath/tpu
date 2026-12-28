@@ -3,7 +3,7 @@
 module buffer #(parameter int W = 8, parameter int L = 2) (
     input wire [W-1:0] in_wire,
     input wire can_move,
-    input wire clk,
+    input logic clk,
     output wire [W-1:0] out_wire
 );
     if (L >= 1) begin

@@ -84,4 +84,5 @@ async def main_test(dut):
         """
     await Timer(1, "ns")
 
-    np.testing.assert_equal(read_vmem(vmem, N, start_write_col, start_write_col + (N-1)), W @ I)
+    output_matrix = read_vmem(vmem, N, start_write_col, start_write_col + (N-1))
+    np.testing.assert_equal(output_matrix, W @ I)
