@@ -19,11 +19,13 @@ module vmem #(parameter int W = 8, parameter int N = 3) (
     end
 endmodule
 
+
 module hbm #(parameter int W = 8, parameter int N = 3) (
     input logic clk
 );
     logic [W-1:0] internal_ram[1000][1000]; // arbitarily large
 endmodule
+
 
 module vregs #(parameter int W = 8, parameter int N = 3) (
     input logic clk

@@ -40,6 +40,9 @@ async def main_test(dut):
     vmem = dut.u_vmem
     cu = dut.u_control_unit
     systolic = dut.systolic_array 
+    systolic_bus = dut.u_systolic_bus
+    vmem_bus = dut.u_vmem_bus
+
     start_weight_col = 10
     start_input_col = 20
     end_input_col = start_input_col + (N-1)
@@ -77,10 +80,11 @@ async def main_test(dut):
         print(f"Real Data {[int(i.real_data.value) for i in systolic.u_accumulator_block.register_line]}")
         print(f"Addr {[int(i.addr.value) for i in systolic.u_accumulator_block.register_line]}")
         print(f"Output Psum {[int(i) for i in systolic.u_accumulator_block.input_col_wires.value]}") 
-        print(f"Activation Row {[int(i) for i in cu.input_activation_row_to_systolic_wires.value]}")
-        print(f"Move RAM {cu.move_accumulator_ram.value}")
-        print(f"Last Col Idx {int(cu.last_accumulator_ram_col_idx_filled.real_data.value)}, {int(cu.last_accumulator_ram_col_idx_filled.addr.value)}")
-        print(f"Last Col {[int(i) for i in cu.last_accumulator_ram_col_filled.value]}")
+        print(f"Activation Row {[int(i) for i in systolic_bus.input_activation_row_to_systolic_wires.value]}")
+        print(f"Move RAM {systolic_bus.move_accumulator_ram.value}")
+        print(f"Last Col Idx (rd) {int(systolic_bus.last_accumulator_ram_col_idx_filled.real_data.value)}")
+        print(f"Last Col Idx (addr) {int(systolic_bus.last_accumulator_ram_col_idx_filled.addr.value)}")
+        print(f"Last Col {[int(i) for i in systolic_bus.last_accumulator_ram_col_filled.value]}")
         """
     await Timer(1, "ns")
 
