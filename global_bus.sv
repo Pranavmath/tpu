@@ -44,3 +44,22 @@ interface vmem_bus_if
         output read_col
     );
 endinterface
+
+interface vreg_bus_if
+#(parameter int W, parameter int N)
+(
+);
+    wire we;
+    logic [W-1:0] write_block[N][8];
+    logic [W-1:0] read_block[N][8];
+
+    modport master (
+        input read_block,
+        output we, write_block
+    );
+
+    modport slave (
+        input we, write_block,
+        output read_block
+    );
+endinterface

@@ -19,16 +19,24 @@ module vmem #(parameter int W = 8, parameter int N = 3) (
     end
 endmodule
 
-
 module hbm #(parameter int W = 8, parameter int N = 3) (
     input logic clk
 );
     logic [W-1:0] internal_ram[1000][1000]; // arbitarily large
 endmodule
 
-
-module vregs #(parameter int W = 8, parameter int N = 3) (
-    input logic clk
+module vreg #(parameter int W = 8, parameter int N = 3) (
+    input logic clk,
+    vreg_bus_if.slave vreg_bus
 );
-    logic [W-1:0] internal_vregs[32][0:N-1][8]; // 32 regs, 8 cols
+    logic [W-1:0] internal_reg[0:N-1][8];
+
+    // Do assign vreg_bus.read_block = internal_reg to get 0 latency + write then read
+    always_ff @(posedge clk) begin
+        vreg_bus.read_block <= internal_reg;
+
+        if (vmem_bus.we) begin
+            vreg_bus.internal_reg <= write_block;
+        end
+    end
 endmodule
