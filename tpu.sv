@@ -18,6 +18,7 @@ import global_package::*;
         if (instruction == 1) begin
             if (weight_load_curr_col_idx >= W'(N)) begin
                 instruction <= 0;
+                weight_load_curr_col_idx <= 0;
             end
 
             if (weight_load_curr_col_idx == 0) begin
@@ -68,6 +69,7 @@ import global_package::*;
 
                 if (systolic_bus.last_accumulator_ram_col_idx_filled.addr >= arg2-arg1) begin
                     instruction <= 0;
+                    activation_load_curr_col_idx <= 0;
                 end
             end
         end
@@ -92,6 +94,11 @@ import global_package::*;
     systolic #(.W(W), .N(N)) systolic_array (
         .clk            (clk),
         .systolic_bus   (u_systolic_bus.slave)
+    );
+
+    vpu #(.W(W), .N(N)) u_vpu (
+        .clk    (clk),
+        .vmem_bus   (u_vmem_bus.master)
     );
 
     control_unit #(.W(W), .N(N)) u_control_unit (

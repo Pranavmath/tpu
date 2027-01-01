@@ -27,7 +27,7 @@ endmodule
 
 module vreg #(parameter int W = 8, parameter int N = 3) (
     input logic clk,
-    vreg_bus_if.slave vreg_bus
+    vreg_bus_if.c vreg_bus
 );
     logic [W-1:0] internal_reg[0:N-1][8];
 
@@ -36,7 +36,7 @@ module vreg #(parameter int W = 8, parameter int N = 3) (
         vreg_bus.read_block <= internal_reg;
 
         if (vmem_bus.we) begin
-            vreg_bus.internal_reg <= write_block;
+            internal_reg <= vreg_bus.write_block;
         end
     end
 endmodule

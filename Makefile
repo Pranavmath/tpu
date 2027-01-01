@@ -7,6 +7,7 @@ VERILOG_SOURCES = $(PWD)/global_package.sv \
 				  $(PWD)/accumulator_block.sv \
 				  $(PWD)/systolic.sv \
 				  $(PWD)/memory.sv \
+				  $(PWD)/vpu.sv \
 				  $(PWD)/tpu.sv
 COCOTB_TOPLEVEL = tpu 
 COCOTB_TEST_MODULES = tpu_tests

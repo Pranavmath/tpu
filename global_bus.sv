@@ -53,12 +53,8 @@ interface vreg_bus_if
     logic [W-1:0] write_block[N][8];
     logic [W-1:0] read_block[N][8];
 
-    modport master (
-        input read_block,
-        output we, write_block
-    );
-
-    modport slave (
+    // c - stands for control
+    modport c (
         input we, write_block,
         output read_block
     );
